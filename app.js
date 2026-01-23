@@ -2,10 +2,11 @@ const path = require('path');
 
 const express = require('express');
 const bodyParser = require('body-parser');
-const mongoose = require('mongoose');
 
 const errorController = require('./controllers/error');
 const User = require('./models/user');
+const mongoose = require("mongoose");
+require("dotenv").config();
 
 const app = express();
 
@@ -19,9 +20,9 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 app.use((req, res, next) => {
-  User.findById('5baa2528563f16379fc8a610')
+  User.findById('697276744bd0ff795b06f437')
     .then(user => {
-      req.user = new User(user.name, user.email, user.cart, user._id);
+      req.user = user;
       next();
     })
     .catch(err => console.log(err));
@@ -33,10 +34,20 @@ app.use(shopRoutes);
 app.use(errorController.get404);
 
 mongoose
-  .connect(
-    'mongodb+srv://maximilian:9u4biljMQc4jjqbe@cluster0-ntrwp.mongodb.net/test?retryWrites=true'
-  )
+  .connect(process.env.DATABASE_CONFIG)
   .then(result => {
+    User.findOne().then((user) => {
+      if (!user) {
+        const user = new User({
+          name: "Stephen",
+          email: "stephen@example.com",
+          cart: {
+            items: []
+          }
+        });
+        user.save();
+      }
+    })
     app.listen(3000);
   })
   .catch(err => {
